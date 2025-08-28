@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tax Liability Tracker - Dashboard</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-calculator"></i> Tax Tracker</h1>
+            </div>
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="nav-link active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a></li>
+                <li><a href="#entities" class="nav-link" data-section="entities">
+                    <i class="fas fa-building"></i> Tax Entities
+                </a></li>
+                <li><a href="#liabilities" class="nav-link" data-section="liabilities">
+                    <i class="fas fa-file-invoice-dollar"></i> Tax Liabilities
+                </a></li>
+                <li><a href="#payments" class="nav-link" data-section="payments">
+                    <i class="fas fa-credit-card"></i> Payments
+                </a></li>
+                <li><a href="#calendar" class="nav-link" data-section="calendar">
+                    <i class="fas fa-calendar-alt"></i> Tax Calendar
+                </a></li>
+                <li><a href="#reports" class="nav-link" data-section="reports">
+                    <i class="fas fa-chart-bar"></i> Reports
+                </a></li>
+                <li><a href="#calculator" class="nav-link" data-section="calculator">
+                    <i class="fas fa-calculator"></i> Tax Calculator
+                </a></li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="page-title" id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Tax Administrator</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="content-section active">
+                    <div class="dashboard-stats">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="totalEntities">0</h3>
+                                <p>Tax Entities</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-file-invoice-dollar"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="totalLiabilities">$0</h3>
+                                <p>Total Liabilities</p>
+                            </div>
+                        </div>
+                        <div class="stat-card overdue">
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="overdueAmount">$0</h3>
+                                <p>Overdue Amount</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="upcomingObligations">0</h3>
+                                <p>Due This Month</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-content">
+                        <div class="dashboard-row">
+                            <div class="dashboard-col">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h3>Recent Liabilities</h3>
+                                        <a href="#liabilities" class="btn btn-sm btn-outline">View All</a>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Entity</th>
+                                                        <th>Tax Type</th>
+                                                        <th>Due Date</th>
+                                                        <th>Amount</th>
+                                                        <th>Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="recentLiabilitiesTable">
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dashboard-col">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h3>Liability by Category</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="liabilityChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-row">
+                            <div class="dashboard-col">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h3>Upcoming Tax Obligations</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="upcomingObligationsList" class="obligation-list">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="dashboard-col">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h3>Payment Trends</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="paymentTrendsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tax Entities Section -->
+                <section id="entities" class="content-section">
+                    <div class="section-header">
+                        <h2>Tax Entities</h2>
+                        <button class="btn btn-primary" id="addEntityBtn">
+                            <i class="fas fa-plus"></i> Add Entity
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-controls">
+                                <div class="search-box">
+                                    <input type="text" id="entitySearch" placeholder="Search entities...">
+                                    <i class="fas fa-search"></i>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Entity Name</th>
+                                            <th>Type</th>
+                                            <th>Tax ID</th>
+                                            <th>Contact</th>
+                                            <th>Total Liabilities</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="entitiesTable">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tax Liabilities Section -->
+                <section id="liabilities" class="content-section">
+                    <div class="section-header">
+                        <h2>Tax Liabilities</h2>
+                        <button class="btn btn-primary" id="addLiabilityBtn">
+                            <i class="fas fa-plus"></i> Add Liability
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-controls">
+                                <div class="filters">
+                                    <select id="entityFilter" class="form-select">
+                                        <option value="">All Entities</option>
+                                    </select>
+                                    <select id="statusFilter" class="form-select">
+                                        <option value="">All Statuses</option>
+                                        <option value="CALCULATED">Calculated</option>
+                                        <option value="FILED">Filed</option>
+                                        <option value="PAID">Paid</option>
+                                        <option value="OVERDUE">Overdue</option>
+                                    </select>
+                                    <button class="btn btn-outline" id="dueSoonFilter">Due Soon</button>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Entity</th>
+                                            <th>Tax Type</th>
+                                            <th>Period</th>
+                                            <th>Due Date</th>
+                                            <th>Total Liability</th>
+                                            <th>Balance Due</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="liabilitiesTable">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Payments Section -->
+                <section id="payments" class="content-section">
+                    <div class="section-header">
+                        <h2>Tax Payments</h2>
+                        <button class="btn btn-primary" id="recordPaymentBtn">
+                            <i class="fas fa-plus"></i> Record Payment
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Payment Date</th>
+                                            <th>Entity</th>
+                                            <th>Tax Type</th>
+                                            <th>Amount</th>
+                                            <th>Method</th>
+                                            <th>Reference</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="paymentsTable">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tax Calendar Section -->
+                <section id="calendar" class="content-section">
+                    <div class="section-header">
+                        <h2>Tax Calendar</h2>
+                        <button class="btn btn-primary" id="addEventBtn">
+                            <i class="fas fa-plus"></i> Add Event
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="calendar-view">
+                                <div class="calendar-header">
+                                    <button class="btn btn-outline" id="prevMonth">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <h3 id="calendarTitle">January 2025</h3>
+                                    <button class="btn btn-outline" id="nextMonth">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                                <div id="calendarGrid" class="calendar-grid">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports Section -->
+                <section id="reports" class="content-section">
+                    <div class="section-header">
+                        <h2>Tax Reports</h2>
+                        <select id="reportType" class="form-select">
+                            <option value="aging">Liability Aging Report</option>
+                            <option value="summary">Tax Summary Report</option>
+                            <option value="payments">Payment History Report</option>
+                        </select>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 id="reportTitle">Liability Aging Report</h3>
+                            <button class="btn btn-outline" id="generateReportBtn">
+                                <i class="fas fa-file-export"></i> Generate
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="reportContent">
+                                <p class="text-muted">Select a report type and click Generate to view results.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tax Calculator Section -->
+                <section id="calculator" class="content-section">
+                    <div class="section-header">
+                        <h2>Tax Calculator</h2>
+                    </div>
+                    
+                    <div class="calculator-container">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Calculate Tax Liability</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="taxCalculatorForm">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="calcIncome">Taxable Income ($)</label>
+                                            <input type="number" id="calcIncome" class="form-input" 
+                                                   placeholder="100000" step="0.01" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="calcEntityType">Entity Type</label>
+                                            <select id="calcEntityType" class="form-select" required>
+                                                <option value="">Select Type</option>
+                                                <option value="INDIVIDUAL">Individual</option>
+                                                <option value="CORPORATION">Corporation</option>
+                                                <option value="PARTNERSHIP">Partnership</option>
+                                                <option value="LLC">LLC</option>
+                                                <option value="S_CORP">S Corporation</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="calcTaxType">Tax Type</label>
+                                            <select id="calcTaxType" class="form-select" required>
+                                                <option value="">Select Tax Type</option>
+                                                <option value="FIT">Federal Income Tax</option>
+                                                <option value="SIT">State Income Tax</option>
+                                                <option value="FICA">Payroll Tax (FICA)</option>
+                                                <option value="FUTA">Federal Unemployment</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-calculator"></i> Calculate
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Calculation Results</h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="calculationResults" class="calculation-results">
+                                    <p class="text-muted">Enter values and click Calculate to see results.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Templates -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Modal Title</h3>
+                <button class="modal-close" id="modalClose">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Dynamic content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading...</p>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <div class="toast-content">
+            <i class="toast-icon"></i>
+            <span class="toast-message"></span>
+        </div>
+        <button class="toast-close">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+    <script src="/static/js/entities.js"></script>
+    <script src="/static/js/liabilities.js"></script>
+    <script src="/static/js/payments.js"></script>
+    <script src="/static/js/reports.js"></script>
+</body>
+</html>
